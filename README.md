@@ -53,15 +53,23 @@ The script also checks that `getfacl` and `setfacl` exist before doing anything,
 
 ### Verification
 
-The checks I used in the lab were:
+The screenshots below show the main flows: reading an ACL, setting a user entry, checking the mask, and backing up the ACL.
 
-1. Run `getfacl` on the target before changing anything.
-2. Set one entry with `setfacl` for a user, group, or the mask.
-3. Run `getfacl` again and confirm the entry and the effective mask.
-4. Back up the ACL with `getfacl > backup.txt` before wider changes.
-5. Remove extended entries only after the confirmation prompt.
+**Show the current ACL**
 
-The lab screenshots are kept local and are not committed, so no lab capture is published by accident.
+![Show current ACL](photo/show_acl.PNG)
+
+**Set a user ACL entry**
+
+![Set a user ACL entry](photo/setfacl_acl.PNG)
+
+**Check the mask**
+
+![Check the ACL mask](photo/mask_acl.PNG)
+
+**Back up the ACL**
+
+![Back up the ACL](photo/backup_acl.PNG)
 
 ### What I learned
 
@@ -162,16 +170,17 @@ Always start with `getfacl → show` before changing anything, so you have a bas
 
 ## Repository layout
 
-Published files:
-
 ```text
 ACL-Lab/
 ├── acl.sh              # Main menu-driven script
 ├── README.md           # Case study and usage notes
-└── LICENSE             # MIT
+├── LICENSE             # MIT
+└── photo/              # Lab screenshots
+    ├── show_acl.PNG
+    ├── setfacl_acl.PNG
+    ├── mask_acl.PNG
+    └── backup_acl.PNG
 ```
-
-Local lab screenshots are kept in `photo/` and are not committed.
 
 ---
 
