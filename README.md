@@ -53,23 +53,15 @@ The script also checks that `getfacl` and `setfacl` exist before doing anything,
 
 ### Verification
 
-The screenshots below show the main flows: reading an ACL, setting a user entry, checking the mask, and backing up the ACL.
+The checks I used in the lab were:
 
-**Show the current ACL**
+1. Run `getfacl` on the target before changing anything.
+2. Set one entry with `setfacl` for a user, group, or the mask.
+3. Run `getfacl` again and confirm the entry and the effective mask.
+4. Back up the ACL with `getfacl > backup.txt` before wider changes.
+5. Remove extended entries only after the confirmation prompt.
 
-![Show current ACL](photo/show_acl.PNG)
-
-**Set a user ACL entry**
-
-![Set a user ACL entry](photo/setfacl_acl.PNG)
-
-**Check the mask**
-
-![Check the ACL mask](photo/mask_acl.PNG)
-
-**Back up the ACL**
-
-![Back up the ACL](photo/backup_acl.PNG)
+The lab screenshots are kept local. The repository's `.gitignore` excludes the `photo/` directory, so no lab capture is published by accident.
 
 ### What I learned
 
@@ -85,7 +77,7 @@ The screenshots below show the main flows: reading an ACL, setting a user entry,
 - This is a learning lab, not a production access-control tool.
 - It does not manage users, groups, or directory services.
 - It does not replace configuration management, auditing, or a proper change process.
-- The screenshots are from a disposable lab VM.
+- The lab was run on a disposable virtual machine.
 
 ---
 
@@ -175,11 +167,8 @@ ACL-Lab/
 ├── acl.sh              # Main menu-driven script
 ├── README.md           # Case study and usage notes
 ├── LICENSE             # MIT
-└── photo/              # Lab screenshots
-    ├── show_acl.PNG
-    ├── setfacl_acl.PNG
-    ├── mask_acl.PNG
-    └── backup_acl.PNG
+├── .gitignore          # Keeps local lab screenshots out of Git
+└── photo/              # Local lab screenshots (ignored, not published)
 ```
 
 ---
