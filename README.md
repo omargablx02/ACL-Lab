@@ -61,7 +61,7 @@ The checks I used in the lab were:
 4. Back up the ACL with `getfacl > backup.txt` before wider changes.
 5. Remove extended entries only after the confirmation prompt.
 
-The lab screenshots are kept local. The repository's `.gitignore` excludes the `photo/` directory, so no lab capture is published by accident.
+The lab screenshots are kept local and are not committed, so no lab capture is published by accident.
 
 ### What I learned
 
@@ -162,14 +162,16 @@ Always start with `getfacl → show` before changing anything, so you have a bas
 
 ## Repository layout
 
+Published files:
+
 ```text
 ACL-Lab/
 ├── acl.sh              # Main menu-driven script
 ├── README.md           # Case study and usage notes
-├── LICENSE             # MIT
-├── .gitignore          # Keeps local lab screenshots out of Git
-└── photo/              # Local lab screenshots (ignored, not published)
+└── LICENSE             # MIT
 ```
+
+Local lab screenshots are kept in `photo/` and are not committed.
 
 ---
 
