@@ -10,17 +10,82 @@
 
 ---
 
-## What this is
+## Case Study: Safer ACL Changes on Linux
 
-A menu-driven Bash script that wraps the common `getfacl` and `setfacl` operations in plain prompts. It was written as a lab exercise on a Rocky Linux VM while studying Linux file permissions and ACLs.
+### The problem
 
-**Lab use only.** It changes file permissions and ownership metadata. Run it on a disposable VM or on files you can afford to break.
+On a shared Linux directory, a user sometimes needs access to one file or folder without being added to a broad group or given full write access. Reaching for `chmod 777` solves the immediate error, but it creates a much bigger permission problem.
 
----
+I wanted a small, repeatable way to practise the correct workflow:
 
-## Why a separate repository
+1. Read the current ACL.
+2. Change only the entry that needs to change.
+3. Verify the result.
+4. Back up the ACL before making wider changes.
 
-I keep the dependency-free scripts in [`Automations_Bash`](https://github.com/omargablx02/Automations_Bash). That repository has a rule: if a script needs a package install, it does not belong there. This one needs the `acl` package, so it lives here instead.
+### The goal
+
+Build a menu-driven Bash helper that wraps the common `getfacl` and `setfacl` operations, validates user input, and shows the resulting ACL after every change.
+
+The point was not to replace the native tools. The point was to make the permission model visible and to build safer habits around changing it.
+
+### Environment
+
+- Rocky Linux virtual machine
+- Bash
+- The `acl` package, which provides `getfacl` and `setfacl`
+- Disposable test files and directories
+
+**Lab use only.** This script changes file permissions and ownership metadata. Run it on a disposable VM or on files you can afford to break.
+
+### What I built
+
+A single Bash script with a menu for:
+
+- showing the current ACL with `ls -ld` and `getfacl`
+- backing up an ACL to a text file
+- copying an ACL from one target to another with `setfacl --set-file=-`
+- setting entries for `user`, `group`, `other`, and `mask`
+- applying default (`-d`), recursive (`-R`), or both modifiers
+- removing all extended entries or one specific entry
+
+The script also checks that `getfacl` and `setfacl` exist before doing anything, and it rejects invalid permission strings such as `xwr`.
+
+### Verification
+
+The screenshots below show the main flows: reading an ACL, setting a user entry, checking the mask, and backing up the ACL.
+
+**Show the current ACL**
+
+![Show current ACL](photo/show_acl.PNG)
+
+**Set a user ACL entry**
+
+![Set a user ACL entry](photo/setfacl_acl.PNG)
+
+**Check the mask**
+
+![Check the ACL mask](photo/mask_acl.PNG)
+
+**Back up the ACL**
+
+![Back up the ACL](photo/backup_acl.PNG)
+
+### What I learned
+
+- ACL entries are not the same as the traditional mode bits shown by `ls -l`.
+- The `mask` limits the effective permissions of named users, groups, and the group class. A correct entry can still be ineffective if the mask is too restrictive.
+- Default ACLs apply only to directories and are inherited by newly created entries.
+- `setfacl -b` removes extended ACL entries; it is not a general “reset all permissions” command.
+- Recursive ACL changes are easy to apply and easy to regret. A backup and a scratch directory are not optional.
+- Input validation matters when a script turns free-form answers into permission changes.
+
+### Limitations
+
+- This is a learning lab, not a production access-control tool.
+- It does not manage users, groups, or directory services.
+- It does not replace configuration management, auditing, or a proper change process.
+- The screenshots are from a disposable lab VM.
 
 ---
 
@@ -42,6 +107,12 @@ I keep the dependency-free scripts in [`Automations_Bash`](https://github.com/om
 - `-d` is rejected on a regular file, because default ACLs only apply to directories.
 - The modifier menu accepts `1–4` only; anything else re-prompts.
 - Removing every extended ACL entry asks for confirmation first.
+
+---
+
+## Why a separate repository
+
+I keep the dependency-free scripts in [`Automations_Bash`](https://github.com/omargablx02/Automations_Bash). That repository has a rule: if a script needs a package install, it does not belong there. This one needs the `acl` package, so it lives here instead.
 
 ---
 
@@ -94,6 +165,22 @@ Always start with `getfacl → show` before changing anything, so you have a bas
 - `remove-entry` runs `setfacl -x`. Default entries need the `d:` prefix, for example `d:u:ahmed`.
 - `-R` applies changes to a whole tree. Test on a scratch directory first.
 - Copying an ACL with `--set-file` onto a regular file can fail if the source carries default entries; target a directory in that case.
+
+---
+
+## Repository layout
+
+```text
+ACL-Lab/
+├── acl.sh              # Main menu-driven script
+├── README.md           # Case study and usage notes
+├── LICENSE             # MIT
+└── photo/              # Lab screenshots
+    ├── show_acl.PNG
+    ├── setfacl_acl.PNG
+    ├── mask_acl.PNG
+    └── backup_acl.PNG
+```
 
 ---
 
